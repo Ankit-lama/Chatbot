@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techno Vaidya - Your AI Health Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='futuristic.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Video Hero Section -->
+        <section class="video-hero">
+            <video autoplay muted loop>
+                <source src="{{ url_for('static', filename='ai-face.mp4') }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="content">
+                <h1>TECHNO VAIDYA</h1>
+                <p>Your AI-Powered Healthcare Companion, bringing medical expertise to your fingertips.</p>
+            </div>
+            <div class="scroll-indicator" onclick="document.querySelector('.features-section').scrollIntoView({ behavior: 'smooth' })">
+                <i class="fas fa-chevron-down"></i>
+                <div class="scroll-text">Scroll Down</div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-language"></i>
+                    <h3>Multilingual</h3>
+                    <p>Communicate in your preferred language with our advanced translation support.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-user-md"></i>
+                    <h3>Medical Expertise</h3>
+                    <p>Access professional medical knowledge and guidance at your fingertips.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>24/7 Available</h3>
+                    <p>Get instant health assistance anytime, anywhere with our AI companion.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Secure & Private</h3>
+                    <p>Your health data is protected with enterprise-grade security measures.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-brain"></i>
+                    <h3>AI-Powered</h3>
+                    <p>Advanced artificial intelligence for accurate health information and guidance.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-heart"></i>
+                    <h3>Personalized Care</h3>
+                    <p>Tailored health recommendations based on your unique needs.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chat Section -->
+        <section class="chat-section-wrapper">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2 class="chat-title" data-translate="title">Techno Vaidya</h2>
+                    <div class="header-controls">
+                        <select class="language-selector" id="languageSelect" onchange="changeLanguage()" aria-label="Select Language" title="Select Language">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी</option>
+                            <option value="te">తెలుగు</option>
+                            <option value="de">Deutsch</option>
+                            <option value="fr">Français</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="chat-box" class="chat-box"></div>
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <button class="attachment-btn" onclick="toggleAttachmentMenu()" type="button" title="Add attachment">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button type="button" title="Read/Stop AI response" class="speaker-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M3 10v4h4l5 5V5l-5 5H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.74 2.5-2.26 2.5-4.03zM14 3.23v2.06c3.39.49 6 3.39 6 6.71s-2.61 6.22-6 6.71v2.06c4.5-.52 8-4.28 8-8.77s-3.5-8.25-8-8.77z"/>
+                            </svg>
+                        </button>
+                        <input type="text" id="userInput" data-translate="placeholder" placeholder="Ask your health question..." onkeypress="handleKey(event)">
+                        <button onclick="sendMessage()" id="sendButton" title="Send message" aria-label="Send message">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                        <!-- Attachment Menu -->
+                        <div class="attachment-menu" id="attachmentMenu">
+                            <label for="imageUpload" class="attachment-option">
+                                <i class="fas fa-image"></i>
+                                <span>Upload medical image</span>
+                            </label>
+                        </div>
+                        <input type="file" id="imageUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    </div>
+                </div>
+                <div id="imagePreview" class="image-preview"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script>
+        const translations = {
+            en: {
+                title: "Techno Vaidya",
+                welcome: "Hello! I'm your medical assistant. How can I help you today?",
+                placeholder: "Ask your health question...",
+                send: "Send",
+                error: "Sorry, something went wrong."
+            },
+            hi: {
+                title: "टेक्नो वैद्य",
+                welcome: "नमस्ते! मैं आपका चिकित्सा सहायक हूं। मैं आपकी कैसे मदद कर सकता हूं?",
+                placeholder: "अपना स्वास्थ्य प्रश्न पूछें...",
+                send: "भेजें",
+                error: "क्षमा करें, कुछ गलत हो गया।"
+            },
+            te: {
+                title: "టెక్నో వైద్య",
+                welcome: "నమస్కారం! నేను మీ వైద్య సహాయకుడిని. నేను మీకు ఎలా సహాయం చేయగలను?",
+                placeholder: "మీ ఆరోగ్య ప్రశ్నను అడగండి...",
+                send: "పంపు",
+                error: "క్షమించండి, ఏదో తప్పు జరిగింది."
+            },
+            de: {
+                title: "Techno Vaidya",
+                welcome: "Hallo! Ich bin Ihr medizinischer Assistent. Wie kann ich Ihnen heute helfen?",
+                placeholder: "Stellen Sie Ihre Gesundheitsfrage...",
+                send: "Senden",
+                error: "Entschuldigung, etwas ist schief gelaufen."
+            },
+            fr: {
+                title: "Techno Vaidya",
+                welcome: "Bonjour! Je suis votre assistant médical. Comment puis-je vous aider aujourd'hui?",
+                placeholder: "Posez votre question de santé...",
+                send: "Envoyer",
+                error: "Désolé, quelque chose s'est mal passé."
+            }
+        };
+
+        let currentLang = 'en';
+        let currentImage = null;
+
+        function changeLanguage() {
+            currentLang = document.getElementById('languageSelect').value;
+            updateInterface();
+        }
+
+        function updateInterface() {
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (element.tagName === 'INPUT') {
+                    element.placeholder = translations[currentLang][key];
+                } else {
+                    element.textContent = translations[currentLang][key];
+                }
+            });
+        }
+
+        function toggleAttachmentMenu() {
+            const menu = document.getElementById('attachmentMenu');
+            menu.classList.toggle('active');
+            
+            // Close menu when clicking outside
+            if (menu.classList.contains('active')) {
+                document.addEventListener('click', function closeMenu(e) {
+                    if (!e.target.closest('.attachment-btn') && !e.target.closest('.attachment-menu')) {
+                        menu.classList.remove('active');
+                        document.removeEventListener('click', closeMenu);
+                    }
+                });
+            }
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Check if it's an image
+            if (!file.type.startsWith('image/')) {
+                alert('Please upload an image file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imagePreview = document.getElementById('imagePreview');
+                imagePreview.innerHTML = `
+                    <div class="preview-container">
+                        <img src="${e.target.result}" alt="Medical image">
+                        <button class="remove-image" onclick="removeImage()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                imagePreview.classList.add('active');
+                currentImage = e.target.result;
+
+                // Add the image question to the input
+                const userInput = document.getElementById('userInput');
+                if (!userInput.value) {
+                    userInput.value = 'Please analyze this medical image.';
+                }
+                userInput.focus();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage() {
+            const imagePreview = document.getElementById('imagePreview');
+            imagePreview.innerHTML = '';
+            imagePreview.classList.remove('active');
+            currentImage = null;
+            document.getElementById('imageUpload').value = '';
+        }
+
+        function handleKey(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+
+        async function analyzeImage(imageData, question) {
+            try {
+                const response = await fetch('/analyze_image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: imageData,
+                        question: question,
+                        lang: currentLang
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    return data.analysis;
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                console.error('Error analyzing image:', error);
+                return translations[currentLang].error;
+            }
+        }
+
+        async function sendMessage() {
+            const userInput = document.getElementById("userInput");
+            const userText = userInput.value.trim();
+            const chatBox = document.getElementById("chat-box");
+
+            if (!userText && !currentImage) return;
+
+            // Add user message with image if present
+            let messageHtml = `
+                <div class="message user">
+                    <div class="profile-icon"><img src="{{ url_for('static', filename='2.png') }}" alt="User"></div>
+                    <div class="message-content">
+                        ${escapeHtml(userText)}
+                        ${currentImage ? `<div class="image-content"><img src="${currentImage}" alt="Medical image"></div>` : ''}
+                    </div>
+                </div>
+            `;
+            chatBox.innerHTML += messageHtml;
+            userInput.value = "";
+            
+            // Show typing indicator
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'message bot';
+            typingIndicator.innerHTML = `
+                <div class="profile-icon"><img src="{{ url_for('static', filename='1.png') }}" alt="Bot"></div>
+                <div class="typing-indicator"><span></span><span></span><span></span></div>
+            `;
+            chatBox.appendChild(typingIndicator);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Handle response based on whether there's an image or not
+            let responsePromise;
+            if (currentImage) {
+                responsePromise = analyzeImage(currentImage, userText);
+                // Clear the image after sending
+                removeImage();
+            } else {
+                responsePromise = fetch(`/get?msg=${encodeURIComponent(userText)}&lang=${currentLang}`).then(response => response.text());
+            }
+
+            responsePromise.then(botText => {
+                // Remove typing indicator
+                typingIndicator.remove();
+                
+                let formattedText = botText
+                    .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+                    .replace(/\*(.*?)\*/g, "<i>$1</i>")
+                    .replace(/\n/g, "<br>");
+
+                chatBox.innerHTML += `
+                    <div class="message bot">
+                        <div class="profile-icon"><img src="{{ url_for('static', filename='1.png') }}" alt="Bot"></div>
+                        <div class="message-content">${formattedText}</div>
+                    </div>
+                `;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }).catch(error => {
+                // Remove typing indicator
+                typingIndicator.remove();
+                
+                chatBox.innerHTML += `
+                    <div class="message bot">
+                        <div class="profile-icon"><img src="{{ url_for('static', filename='1.png') }}" alt="Bot"></div>
+                        <div class="message-content">${translations[currentLang].error}</div>
+                    </div>
+                `;
+                chatBox.scrollTop = chatBox.scrollHeight;
+                console.error("Error:", error);
+            });
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Initialize interface with welcome message
+        window.onload = function() {
+            updateInterface();
+            const chatBox = document.getElementById("chat-box");
+            chatBox.innerHTML = `
+                <div class="message bot">
+                    <div class="profile-icon"><img src="{{ url_for('static', filename='1.png') }}" alt="Bot"></div>
+                    <div class="message-content">${translations[currentLang].welcome}</div>
+                </div>
+            `;
+
+            // Initialize GSAP animations
+            gsap.registerPlugin(ScrollTrigger);
+
+            gsap.from(".content h1", {
+                y: 100,
+                opacity: 0,
+                duration: 1,
+                ease: "back",
+                scrollTrigger: {
+                    trigger: ".video-hero",
+                    start: "top center"
+                }
+            });
+
+            gsap.from(".content p", {
+                opacity: 0,
+                y: 50,
+                duration: 1,
+                delay: 0.5,
+                scrollTrigger: {
+                    trigger: ".video-hero",
+                    start: "top center"
+                }
+            });
+
+            gsap.from(".feature-card", {
+                y: 50,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.2,
+                scrollTrigger: {
+                    trigger: ".features-section",
+                    start: "top center",
+                    end: "bottom center"
+                }
+            });
+
+            gsap.from(".chat-container", {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: ".chat-section-wrapper",
+                    start: "top center"
+                }
+            });
+            // Speaker button language support, reliable event and voice loading
+            const langMap = {
+                en: 'en-US',
+                hi: 'hi-IN',
+                te: 'te-IN',
+                de: 'de-DE',
+                fr: 'fr-FR'
+            };
+            let isSpeaking = false;
+            function getBestVoice(lang) {
+                const voices = window.speechSynthesis.getVoices();
+                let voice = voices.find(v => v.lang === lang);
+                if (!voice) voice = voices.find(v => v.lang && v.lang.startsWith(lang.split('-')[0]));
+                return voice || null;
+            }
+            function attachSpeakerEvent() {
+                const speakerBtn = document.querySelector('.speaker-btn');
+                if (speakerBtn) {
+                    speakerBtn.onclick = function() {
+                        const synth = window.speechSynthesis;
+                        if (synth.speaking) {
+                            synth.cancel();
+                            isSpeaking = false;
+                            return;
+                        }
+                        const messages = document.querySelectorAll('.message.bot .message-content');
+                        if (messages.length === 0) return;
+                        const lastBotMsg = messages[messages.length - 1].innerText;
+                        const utter = new SpeechSynthesisUtterance(lastBotMsg);
+                        let lang = currentLang;
+                        if (!langMap[lang]) lang = 'en-US';
+                        utter.lang = langMap[lang];
+                        const bestVoice = getBestVoice(langMap[lang]);
+                        if (bestVoice) utter.voice = bestVoice;
+                        utter.onend = function() { isSpeaking = false; };
+                        isSpeaking = true;
+                        synth.speak(utter);
+                    };
+                }
+            }
+            // Attach event after voices are loaded
+            if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = attachSpeakerEvent;
+            }
+            // Also attach immediately in case voices are already loaded
+            attachSpeakerEvent();
+    };
+    </script>
+</body>
+</html>
+
